@@ -40,6 +40,13 @@ function S.Posted(chatType, target)
     if NS.UI and NS.UI.RefreshStats then NS.UI:RefreshStats() end
 end
 
+--- Did I post the ad inside the window? (Core/Responders.lua: a whisper this soon after a post is an answer to it.)
+function S.Recent(now)
+    now = now or time()
+    local p = db().posts[1]
+    return p ~= nil and now - (tonumber(p.at) or 0) <= S.WINDOW
+end
+
 --- Somebody new whispered: credit the newest post inside the window.
 function S.Whispered(name, now)
     now = now or time()

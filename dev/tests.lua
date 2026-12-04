@@ -2324,12 +2324,46 @@ end)()
     local keepIn = H.rosterIn
     H.rosterIn = false
     wipe(R.guildRoster) R.guildRanks = nil
-    R:OnWhisper("raid tonight?", LASH .. "-Dreamscythe")
+    R:OnWhisper("are you recruiting?", LASH .. "-Dreamscythe")   -- a lead's words (only those make a row, 3 Dec)
     H.ok(NS.db.responders[LASH] ~= nil, "a guildmate who whispers before the roster arrives cannot be told apart (the client knows nobody yet)")
     H.rosterIn = keepIn
     H.RosterArrives()
     A.Recruits()
     H.eq(NS.db.responders[LASH], nil, "the first look after the roster arrives sweeps them")
+
+    -- NOT EVERY WHISPER IS A RECRUIT (Arn, 3 Dec 2026: 101 "new" rows, "these are just people that message me").
+    -- The lines are from his own desk: not one was a recruit, and the auto-reply keywords caught 16 of them.
+    H.section("a whisper is a recruit only when it answers the ad")
+    fresh()
+    local st = NS.db.stats or {}
+    NS.db.stats = st
+    local keepPosts = st.posts
+    st.posts = {}                                        -- no ad posted: earlier sections' posts are not this one's
+    local soundsW, saidW = #H.sounds, nil
+    local CHAT = { "inv pls", "ty for info", "sure send invite!", "Hey! Want to join Upper Blackrock Spire?",
+                   "felstriker / pips hr - will do .5 boss, guild group", "heal UBRS?", "raid tonight?", "hi" }
+    for i, text in ipairs(CHAT) do R:OnWhisper(text, "Pal" .. i, nil, nil, nil, nil, nil, nil, nil, nil, nil, "Player-1-9") end
+    local rows = 0
+    for i = 1, #CHAT do if NS.db.responders["Pal" .. i] then rows = rows + 1 end end
+    H.eq(rows, 0, "dungeon talk from strangers - inv, info, join, guild group, raid - makes no desk row")
+    H.eq(#H.sounds, soundsW, "and no bell")
+    for i = 1, #CHAT do saidW = saidW or saidAbout("Pal" .. i) end
+    H.eq(saidW, nil, "and no \"whispered\" line")
+    H.eq(#heard, 0, "and no NewRecruit callback")
+    R:OnWhisper("hey are you guys recruiting healers?", "Askr")
+    R:OnWhisper("how do I apply?", "Appl")
+    H.ok(NS.db.responders.Askr and NS.db.responders.Appl, "\"recruiting\" or \"apply\": a row, whenever it comes")
+    st.posts = { { at = time() - 16 * 60, where = "trade", whispers = 0 } }
+    R:OnWhisper("hi", "Late")
+    H.eq(NS.db.responders.Late, nil, "a plain \"hi\" 16 minutes after the ad went out: not an answer to it")
+    st.posts = { { at = time() - 2 * 60, where = "trade", whispers = 0 } }
+    R:OnWhisper("hi", "Soon")
+    H.ok(NS.db.responders.Soon, "a plain \"hi\" 2 minutes after the ad: an answer, a row")
+    H.eq(st.posts[1].whispers, 1, "and Stats credits that post with it")
+    st.posts = {}
+    R:OnWhisper("ty", "Soon")
+    H.eq(#NS.db.responders.Soon.messages, 2, "somebody already on the desk: every whisper still lands on their row")
+    st.posts = keepPosts
 
     -- WHAT THE SWEEP COSTS: a walk of the two lists in Lua, and the client only when the roster changed (read
     -- when asked, never when pinged - the 7 Oct rule).

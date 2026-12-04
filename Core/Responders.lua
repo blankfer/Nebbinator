@@ -149,6 +149,20 @@ function R:Hid(event, ...)
     return false
 end
 
+--- A whisper from a stranger answers the ad when it comes soon after a post, or says one of R.LEAD_WORDS.
+--- NOT the auto-reply keywords: Arn's 101 desk rows (3 Dec) held "inv pls", "ty for info", "Want to join Upper
+--- Blackrock Spire?", "guild group" - guild / join / inv / raid / info are dungeon talk. These few only answer an ad.
+R.LEAD_WORDS = { "recruit", "apply", "application" }
+
+function R:LooksLikeLead(text, now)
+    if NS.Stats and NS.Stats.Recent and NS.Stats.Recent(now) then return true end
+    local lower = (type(text) == "string" and text or ""):lower()
+    for _, word in ipairs(R.LEAD_WORDS) do
+        if lower:find(word, 1, true) then return true end
+    end
+    return false
+end
+
 function R:OnWhisper(text, sender, _, _, _, _, _, _, _, _, _, guid)
     if self:Hid("CHAT_MSG_WHISPER", text, sender, guid) then return end
     self.toldHidden = false
@@ -168,6 +182,10 @@ function R:OnWhisper(text, sender, _, _, _, _, _, _, _, _, _, guid)
     -- A GUILDMATE IS NOT A RECRUIT (5 Nov 2026): no row, no share, no line, no sound, no callback. Somebody
     -- already on the desk (a recruit who has since joined) keeps theirs and goes on below.
     if not entry and self:IsGuildMember(sender) then return end
+    -- NOT EVERY WHISPER IS A RECRUIT (Arn, 3 Dec 2026, 101 "new" rows: "these are just people that message me"):
+    -- a stranger gets a row only for an ANSWER TO THE AD - inside Stats' window after a post, or with a recruiting
+    -- word (R.LEAD_WORDS). A friend, a trader, a group invite: no row, no sound, no reply.
+    if not entry and not self:LooksLikeLead(text) then return end
 
     if not entry then
         isNew = true
