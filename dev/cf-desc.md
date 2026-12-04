@@ -25,7 +25,7 @@ Launch night. Trade chat scrolls faster than anyone can read, forty people want 
 `/bisn` opens one window with tabs down the left: **Desk, Team, Stats, Recruit, Message, Replies, About**.
 
 - **Post your ad** from the send bar: one button per channel, each with its own cooldown. A long ad goes out one part per click, because Forever only lets a click post to a channel.
-- **Everyone who whispers lands on the desk**, class already known. Click one to serve them: whisper, send your Discord, invite, look them up, open their logs, or send one of four quick replies.
+- **Everyone who answers your ad lands on the desk**, class already known: a whisper within 15 minutes of your post, or one that says recruit or apply. Other whispers stay plain whispers. Click one to serve them: whisper, send your Discord, invite, look them up, open their logs, or send one of four quick replies.
 - **Auto-reply** answers for you, once per person. When they name a class you need, it says so: "We need 2 Resto Shaman right now." On launch day, one switch answers everyone.
 - **It keeps up.** Someone joins the guild and they're marked accepted. Old rows clear themselves after a month.
 - **Inside an instance the game holds chat back.** Your whispers wait and go out the moment it lets them, with a card counting them.
