@@ -1,5 +1,10 @@
 # Nebbinator
 
+## 5.0.3
+
+- **Fixed: every whisper landed on the desk as a recruit.** "inv pls", "ty for the help", a dungeon invite: anyone outside the guild who whispered you got a row, the bell and the auto-reply. Now a whisper only goes on the desk when it answers your ad: it comes within 15 minutes of your post, or it says recruit, recruiting, apply or application. Everyone else is just a whisper. Somebody already on the desk still gets every new message added to their row.
+- Old rows from whispers that were never recruits: the desk's **Clear all** button removes them (it asks first), or they leave by themselves after 30 days.
+
 ## 5.0.2
 
 - **Fixed: your guild's desk, needs, raid times and Discord came back empty after Forever's 21 Nov update.** The game stopped telling addons which realm you are on, so Nebbinator thought you were in a new guild and opened an empty book. Your guild's book is now kept under the guild's name alone, and the first time you log in, everything from before comes back by itself: every whisper on the desk (including the ones that came in since), the guild's list of prospects, the needs, raid times, Discord and your own words. If you typed something new since the update, that is kept. Older copies are tucked away in your saved file, never deleted.
