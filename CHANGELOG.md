@@ -1,5 +1,9 @@
 # Nebbinator
 
+## 5.0.4
+
+- **Shares the new raid loot recorder's notes** (the BiS library every BiS addon carries). No BiS addon sends where you are any more.
+
 ## 5.0.3
 
 - **Fixed: every whisper landed on the desk as a recruit.** "inv pls", "ty for the help", a dungeon invite: anyone outside the guild who whispered you got a row, the bell and the auto-reply. Now a whisper only goes on the desk when it answers your ad: it comes within 15 minutes of your post, or it says recruit, recruiting, apply or application. Everyone else is just a whisper. Somebody already on the desk still gets every new message added to their row.
