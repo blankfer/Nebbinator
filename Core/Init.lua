@@ -327,6 +327,10 @@ function NS.Comm.Boot()
     if NS.db and NS.db.comm == false then lib:SetEnabled(false) end
     if NS.db and NS.db.commShare == false and lib.SetSharing then lib:SetSharing(false) end   -- /biscomm share off (minor 12)
     lib:Boot()
+    if NS.db and lib.LootStore then  -- minor 21: the raid loot recorder's book (the lib fences it per guild itself)
+        NS.db.lootBook = NS.db.lootBook or {}
+        lib:LootStore(NS.db.lootBook)
+    end
 end
 
 function NS.Comm.Save()
