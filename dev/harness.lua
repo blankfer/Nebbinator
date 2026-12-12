@@ -104,14 +104,15 @@ local function newFontString(owner)
     function f:SetAlpha(a) self._alpha = a end
     function f:GetAlpha() return self._alpha end
     function f:GetParent() return self._parent end
-    -- ~0.6 px per point per character: 9 pt = 5.4, 8 pt = 4.8. Close enough to
-    -- catch a label that runs into the next control or off the window. Inline
-    -- textures |T...:w:h...|t take their declared width; colour escapes take none.
-    function f:GetStringWidth()
-        local t, tex = tostring(self._text or ""), 0
-        t = t:gsub("|T[^|]-:(%d+):%d+[^|]*|t", function(w) tex = tex + tonumber(w) return "" end)
-        t = t:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-        return #t * (self._size or 9) * 0.6 + tex
+    -- WHAT THE CLIENT ANSWERS, CALIBRATED (BiSTools' numbers, H.realWidth): capitals and digits 0.75 px per point,
+    -- lowercase 0.55, spaces and punctuation 0.3, the widest line of several. Inline textures |T...:w:h...|t take their
+    -- declared width; colour escapes take none. (12 Dec 2026: it was 0.6 flat - kinder than the client for
+    -- capitals, so a scout card's title in capitals passed here and ran under the card's x in the real client.)
+    function f:GetStringWidth() return H.realWidth(self) end   -- (below: the same numbers the fit check uses)
+    -- one line's height, as the client answers it for a label with text (none for an empty one)
+    function f:GetStringHeight()
+        if tostring(self._text or "") == "" then return 0 end
+        return (self._size or 9) + 2
     end
     function f:SetTextColor(r, g, b, a)
         if not (isnum(r) and isnum(g) and isnum(b)) then
