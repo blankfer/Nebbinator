@@ -36,10 +36,10 @@ H.eq(#H.leaked, 0, "no accidental globals", table.concat(H.leaked, ", "))
 -- THE API BEFORE LOGIN (playbook 5a): every call answers nil, "not ready" and none errors.
 do
     local A = _G.NebbinatorAPI
-    H.ok(type(A) == "table" and A.major == 1 and A.version == 2, "NebbinatorAPI is major 1, version 2")
+    H.ok(type(A) == "table" and A.major == 1 and A.version >= 3, "NebbinatorAPI is major 1, version 3 or later (3: the studio)")
     H.eq(A.Ready(), false, "(api) not ready before login")
     for _, fname in ipairs({ "Recruits", "Recruit", "CountNew", "Ad", "Status", "Open",
-                             "Team", "IsProspect", "Needs", "IsOfficer", "Stats" }) do
+                             "Team", "IsProspect", "Needs", "IsOfficer", "Stats", "StudioShots" }) do
         local ok, got, why = pcall(A[fname], fname == "Recruit" and "Dps4" or nil)
         H.ok(ok, "(api) " .. fname .. " does not error before login", got)
         H.eq(got, nil, "(api) " .. fname .. " answers nil before login")
@@ -2935,6 +2935,162 @@ end)()
     for tab = 1, 4 do for _, f in ipairs({ "rows", "boxes", "text", "say", "big", "keys" }) do H.ok(pcall(p[f], tab), "(phone) empty, tab " .. tab .. " " .. f) end end
     NS.db.responders, NS.db.preview, _G.time = keepResp, keepPrev, keepTime
     _G.BiSTheme.Deck = keepDeck
+end)()
+
+;(function()
+    -- NebbinatorAPI.StudioShots() (version 3): the windows BiS Studio pictures for the gallery, each on a PRETEND guild
+    -- laid over the live book. Stage answers a shown frame; NOTHING in NebbinatorDB changes across Stage + Clear; not
+    -- one chat line, whisper, addon message, invite or sound; a real whisper mid-run lands in the real book.
+    H.section("12 Dec 2026: the studio's shot list (BiS Studio)")
+    local A, ST, C = _G.NebbinatorAPI, NS.Studio, NS.Cards
+    local function copy(v)
+        if type(v) ~= "table" then return v end
+        local out = {}
+        for k, x in pairs(v) do out[k] = copy(x) end
+        return out
+    end
+    local function same(a, b)
+        if type(a) ~= type(b) then return false end
+        if type(a) ~= "table" then return a == b end
+        for k, v in pairs(a) do if not same(v, b[k]) then return false end end
+        for k in pairs(b) do if a[k] == nil then return false end end
+        return true
+    end
+    H.ok(A.version >= 3 and type(A.StudioShots) == "function", "studio: the API offers the studio its list (version 3)")
+    local shots = A.StudioShots()
+    H.ok(type(shots) == "table" and #shots >= 3 and #shots <= 8, "studio: a list of 3-8 shots", shots and #shots)
+    local ids, seen = {}, {}
+    for _, s in ipairs(shots or {}) do
+        H.ok(type(s.id) == "string" and s.id:match("^[a-z0-9][a-z0-9%-]*$") and not seen[s.id], "studio: a kebab-case id, once", s.id)
+        seen[s.id] = true
+        ids[s.id] = s
+        H.ok(type(s.title) == "string" and type(s.caption) == "string" and #s.caption > 20 and type(s.Stage) == "function"
+            and type(s.Clear) == "function" and type(s.wait) == "number" and s.wait >= 1 and type(s.files) == "table" and #s.files > 0,
+            s.id .. ": a title, a caption, files, a wait, a stage, a way back")
+        for _, f in ipairs(s.files) do
+            local fh = io.open(ROOT .. "/" .. f, "r")
+            H.ok(fh ~= nil, s.id .. ": '" .. f .. "' is a real file (the PC's changed-check reads it)")
+            if fh then fh:close() end
+        end
+        H.ok(not s.caption:lower():find("heathens") and not s.caption:lower():find("preview"), s.id .. ": public words, no real guild")
+    end
+    H.ok(ids["desk"] and ids["team"] and ids["recruit"] and ids["stats"] and ids["scout-card"],
+        "studio: the desk, the guild's list, the needs and the ad, what works, the party scout")
+    shots[1].files[1], shots[1].caption = "changed", "changed"
+    H.ok(ST.SHOTS[1].files[1] ~= "changed" and ST.SHOTS[1].caption ~= "changed" and A.StudioShots()[1].files[1] ~= "changed",
+        "studio: the list is a copy - editing it changes nothing here")
+    H.ok(A.StudioShots() ~= ST.SHOTS and A.StudioShots()[1] ~= ST.SHOTS[1], "studio: never the list itself")
+
+    -- the real state before: one real recruit on the desk, preview off, the window shut on Replies
+    local real = NS.db
+    H.ok(real == _G.NebbinatorDB, "(the live book is the saved table)")
+    real.responders = { ["Realone Person"] = { name = "Realone Person", status = "contacted", class = "MAGE", note = "",
+        source = "whisper", timestamp = time() - 100, messages = { { text = "hi", at = time() - 100 } } } }
+    real.previewMode = false
+    UI:Open("Replies")
+    UI.frame:Hide()
+    local before = copy(_G.NebbinatorDB)
+    local realFns = { IsOfficer = NS.Team.IsOfficer, PlayAlert = NS.Util.PlayAlert, PaintSlots = UI.PaintSlots }
+    local nSent, nWire, nWho, nSounds, nCards = #H.sent, #H.wire, #H.who, #H.sounds, #C.up
+    H.guildInvited, H.invited = nil, nil
+    local function restored(what)
+        H.ok(NS.db == real and getmetatable(NS.db) == nil, what .. ": the live book is NS.db again")
+        H.ok(NS.Team.IsOfficer == realFns.IsOfficer and NS.Util.PlayAlert == realFns.PlayAlert and UI.PaintSlots == realFns.PaintSlots,
+            what .. ": every lent function back")
+        H.ok(not UI.frame:IsShown() and UI.shown == "Replies" and UI.serving == nil, what .. ": the window shut, on the page it was on")
+        H.ok(#C.up == nCards, what .. ": no card left up")
+        H.ok(same(before, _G.NebbinatorDB), what .. ": NOTHING in NebbinatorDB changed")
+        H.ok(UI.lastPreview == nil or not UI.lastPreview:find("Lanterns of Dusk", 1, true), what .. ": the pages painted from the live book again")
+    end
+
+    local f = ids["desk"].Stage()
+    H.ok(f == UI.frame and f:IsShown() and UI.shown == "Desk", "STAGE desk: the window on the desk, the frame to crop to")
+    H.eq(UI:ServedName(), "Kaelra Duskmane", "desk: a recruit served, opened up")
+    H.ok(_G.NebbinatorDB.uiTab == before.uiTab and NS.db.uiTab == "Desk", "desk: the page it opened is kept in the stage, never the saved table")
+    H.eq(#NS.Responders:SortedList("all"), 8, "desk: eight pretend recruits")
+    H.ok(NS.db.previewMode == true and _G.NebbinatorDB.previewMode == false, "desk: preview on in the pretend book, the saved one untouched")
+    H.ok(UI.con == nil or UI.con.slots.preview == nil, "desk: and no 'preview' in the header of the picture")
+    -- a click on the stage sends nothing: whisper, Discord, a quick reply, invite, a post
+    UI.served.whisper:GetScript("OnClick")(UI.served.whisper)
+    NS.Responders:SendDiscord("Kaelra Duskmane")
+    NS.Responders:SendQuickReply("Kaelra Duskmane", 1)
+    NS.Message:Send("GUILD")
+    H.eq(#H.sent, nSent, "desk: a click during a stage sends nothing (preview)")
+    -- a REAL whisper mid-run lands in the real book
+    NS.Responders:OnWhisper("hi, I'd like to apply to your guild", "Newcomer Real")
+    H.ok(_G.NebbinatorDB.responders["Newcomer Real"] ~= nil, "a real whisper mid-stage lands in the real book")
+    H.eq(#H.sent, nSent, "and nothing is sent for it while the stage holds preview on")
+    ids["desk"].Clear()
+    H.ok(_G.NebbinatorDB.responders["Newcomer Real"] ~= nil, "and is still there after the Clear")
+    _G.NebbinatorDB.responders["Newcomer Real"] = nil
+    _G.NebbinatorDB.team["Newcomer Real"] = nil                   -- (worked by the auto-reply: the guild's list has them too)
+    restored("desk")
+
+    f = ids["team"].Stage()
+    H.ok(f == UI.frame and f:IsShown() and UI.shown == "Team", "STAGE team: the guild's page")
+    H.ok(_G.NebbinatorDB.bookTab == before.bookTab and _G.NebbinatorDB.uiTab == before.uiTab, "team: no page written to the saved table")
+    H.ok(UI.teamNeeds:GetText():find("Holy Priest", 1, true), "team: the guild's needs", UI.teamNeeds:GetText())
+    H.ok(UI.teamRows[1].name:GetText():find("Thrak Bloodhoof", 1, true) and UI.teamRows[6].name:GetText() ~= "", "team: six on the guild's list, newest first", UI.teamRows[1].name:GetText())
+    H.ok(UI.teamRows[1].by:GetText():find("Onyxia", 1, true), "team: an officer's eyes - the note shows", UI.teamRows[1].by:GetText())
+    ids["team"].Clear()
+    restored("team")
+
+    f = ids["recruit"].Stage()
+    H.ok(f == UI.frame and f:IsShown() and UI.shown == "Recruit", "STAGE recruit: the needs and the ad")
+    H.ok(UI.lastPreview and UI.lastPreview:find("Lanterns of Dusk", 1, true) and UI.lastPreview:find("Holy Priest", 1, true)
+        and UI.lastPreview:find("Tue/Thu 8-11pm", 1, true), "recruit: the ad writes itself from the pretend guild", UI.lastPreview)
+    ids["recruit"].Clear()
+    restored("recruit")
+
+    f = ids["stats"].Stage()
+    H.ok(f == UI.frame and f:IsShown() and UI.shown == "Stats", "STAGE stats: what works")
+    H.ok(UI.statsTotal:GetText():find("12 posts brought 20 whispers", 1, true), "stats: the posts and what they brought", UI.statsTotal:GetText())
+    H.ok(UI.statsCols[1].lines[1]:GetText() ~= "", "stats: best first")
+    ids["stats"].Clear()
+    restored("stats")
+
+    f = ids["scout-card"].Stage()
+    H.ok(f and f:IsShown() and #C.up == nCards + 1, "STAGE scout-card: the card up, the frame to crop to")
+    H.ok(f.title:GetText():find("KAELRA DUSKMANE", 1, true) and (f.sub:GetText() or ""):find("Saffi Dawnhoof", 1, true),
+        "scout-card: a healer without a guild, and who already talked to them", f.title:GetText())
+    H.eq(#H.sounds, nSounds, "scout-card: the bell keeps quiet")
+    f.buttons[1]:GetScript("OnClick")(f.buttons[1])                -- "Ask them": the stage's preview holds it
+    H.eq(#H.sent, nSent, "scout-card: Ask them sends nothing on a stage")
+    ids["scout-card"].Clear()
+    restored("scout-card")
+
+    -- staged four times, one Clear; Clear twice; Clear with nothing staged
+    ids["desk"].Stage()
+    ids["team"].Stage()
+    ids["scout-card"].Stage()
+    ids["stats"].Stage()
+    ids["desk"].Clear()
+    restored("staged four times, one Clear")
+    H.ok(pcall(ST.Clear), "a second Clear: no error")
+    restored("a second Clear")
+
+    -- a window already open stays open, on its page and the live book
+    UI:Open("Replies")
+    ids["team"].Stage()
+    ids["team"].Clear()
+    H.ok(UI.frame:IsShown() and UI.shown == "Replies" and NS.db == real, "a window already open stays open, on its page")
+    UI.frame:Hide()
+    restored("after an open window")
+
+    -- in a fight: no stage
+    local keepICL = _G.InCombatLockdown
+    _G.InCombatLockdown = function() return true end
+    local nf, why = ids["desk"].Stage()
+    H.ok(nf == nil and why == "in a fight" and not UI.frame:IsShown(), "in a fight: no stage, and why", why)
+    nf, why = ids["scout-card"].Stage()
+    H.ok(nf == nil and why == "in a fight", "in a fight: no card either")
+    H.ok(pcall(ST.Clear), "a Clear after a refused stage: no error")
+    _G.InCombatLockdown = keepICL
+    restored("after a refused stage")
+
+    H.ok(#H.sent == nSent and #H.wire == nWire and #H.who == nWho and H.guildInvited == nil and H.invited == nil,
+        "studio: not one chat line, whisper, addon message, /who or invite in the whole run")
+    H.eq(#H.sounds, nSounds, "studio: and not one sound")
 end)()
 
 H.report()

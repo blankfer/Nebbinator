@@ -69,6 +69,13 @@
 --                                     Setting the guild's needs is an officer's click on the Team page:
 --                                     Open("Team") - this API never sends anything to the guild.
 --
+-- THE STUDIO (since version 3, 12 Dec 2026 - Core/Studio.lua; the contract is _bisdev/studio/README.md):
+--   NebbinatorAPI.StudioShots()   -> a list of { id, title, caption, files, wait, Stage, Clear } - the windows BiS
+--                                     Studio (a private addon, never published) pictures for the gallery. Stage()
+--                                     shows a PRETEND guild and desk (laid over the real book, never saved; preview
+--                                     on, so nothing sends) and answers the frame to crop to, or nil and why;
+--                                     Clear() puts everything back. A fresh copy each call. Or nil, "not ready".
+--
 -- Events (since version 1):
 --   NebbinatorAPI.RegisterCallback(owner, event, fn) -> true, or nil, "bad callback" | "no such event"
 --   NebbinatorAPI.UnregisterCallback(owner, event)   -> true
@@ -81,7 +88,7 @@
 --------------------------------------------------------------------------------
 local _, NS = ...
 
-local API = { major = 1, version = 2 }
+local API = { major = 1, version = 3 }
 NebbinatorAPI = API
 
 local function Now()
@@ -221,6 +228,15 @@ function API.Open(page)
   local ok = pcall(UI.Open, UI, page)
   if not ok then return nil, "failed" end
   return true
+end
+
+function API.StudioShots()
+  if not DB() then return nil, "not ready" end
+  local ST = NS.Studio
+  if not (ST and ST.Shots and NS.UI and NS.UI.Build) then return nil, "not ready" end
+  local ok, list = pcall(ST.Shots)
+  if not ok then return nil, "failed" end
+  return list
 end
 
 --------------------------------------------------------------------------------
