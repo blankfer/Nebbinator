@@ -27,6 +27,37 @@ local function Font(fs, size, outline)
     if not fs:GetFont() then K.font(fs, size) end
 end
 
+-- FIT (12 Dec 2026, BiS Studio's first picture of the scout card: "KAELRA DUSKMANE - A PRIEST WITHOUT A GUILD" ran
+-- under the card's x, and the "nudge them" line was drawn over the buttons - a long name or reason did it for players
+-- too). A text goes a size smaller at a time down to `least`, then is cut with "..." (whole letters) - never past `room`.
+local function Fit(fs, text, size, least, outline, room)
+    text = tostring(text or "")
+    Font(fs, size, outline)
+    fs:SetText(text)
+    while (fs:GetStringWidth() or 0) > room and size > least do
+        size = size - 1
+        Font(fs, size, outline)
+    end
+    if (fs:GetStringWidth() or 0) > room then
+        local chars = {}
+        for ch in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do chars[#chars + 1] = ch end
+        for n = #chars - 1, 1, -1 do
+            fs:SetText((table.concat(chars, "", 1, n):gsub("%s+$", "")) .. "...")
+            if (fs:GetStringWidth() or 0) <= room then break end
+        end
+    end
+    return size
+end
+-- one line's height (none for an empty text); the font size and a little when the client cannot say yet
+local function TextH(fs, size)
+    local t = fs:GetText()
+    if type(t) ~= "string" or t == "" then return 0 end
+    local h = fs:GetStringHeight()
+    if type(h) == "number" and h > 0 then return h end
+    return size + 2
+end
+C.PAD, C.BTN_H, C.CLOSE = 8, 18, 26     -- the card's edge; a button's height; the x's corner (kept clear both sides)
+
 local function Make()
     local c = CreateFrame("Frame", nil, UIParent)
     c:SetFrameStrata("HIGH")
@@ -58,7 +89,7 @@ local function Place()
     for _, c in ipairs(C.up) do
         c:ClearAllPoints()
         c:SetPoint("TOP", UIParent, "TOP", 0, y)
-        y = y - c.size.h - c.size.gap - 8
+        y = y - (c.h or c.size.h) - c.size.gap - 8
     end
 end
 
@@ -100,23 +131,29 @@ function C.Show(opts)
     c.size = opts.big and C.BIG or C.SMALL
     c.secs = opts.secs or (not opts.working and C.SECS) or nil
     c.t = 0
-    c:SetSize(c.size.w, c.size.h)
+    local W, sz = c.size.w, c.size
 
-    Font(c.title, c.size.title, opts.big and "THICKOUTLINE" or "OUTLINE")
+    -- the words: the title kept clear of the x on both sides (it is centred), the rest inside the card's edge
+    local ts = Fit(c.title, opts.title, sz.title, sz.title - 6, opts.big and "THICKOUTLINE" or "OUTLINE", W - 2 * C.CLOSE)
     if opts.big then c.title:SetTextColor(1, 0.82, 0.2, 1) else c.title:SetTextColor(K.shade(opts.tone or "ink", 1)) end
-    c.title:SetText(opts.title or "")
     c.title:ClearAllPoints()
     c.title:SetPoint("TOP", c, "TOP", 0, -8)
-    Font(c.line, c.size.line)
+    local ls = Fit(c.line, opts.line, sz.line, sz.line - 2, nil, W - 2 * C.PAD)
     c.line:SetTextColor(1, 1, 1, 0.92)
-    c.line:SetText(opts.line or "")
     c.line:ClearAllPoints()
     c.line:SetPoint("TOP", c.title, "BOTTOM", 0, -5)
-    Font(c.sub, c.size.line - 1)
+    local ss = Fit(c.sub, opts.sub, sz.line - 1, sz.line - 3, nil, W - 2 * C.PAD)
     c.sub:SetTextColor(K.shade("gold", 1))
-    c.sub:SetText(opts.sub or "")
     c.sub:ClearAllPoints()
     c.sub:SetPoint("TOP", c.line, "BOTTOM", 0, -3)
+    -- the card grows to hold them: the buttons get their own row under the words, never on top of them
+    local words = 8 + TextH(c.title, ts) + 5 + TextH(c.line, ls)
+    local subH = TextH(c.sub, ss)
+    if subH > 0 then words = words + 3 + subH end
+    local nb = #(opts.buttons or {})
+    local need = nb > 0 and (words + 6 + C.BTN_H + C.PAD) or (words + C.PAD)
+    c.h = math.max(sz.h, math.ceil(need))
+    c:SetSize(W, c.h)
     c.bar:SetColorTexture(K.shade(opts.working and "accent" or (opts.big and "gold" or "ink2"), 0.9))
     c.bar:SetWidth(opts.working and 1 or c.size.w)
 
@@ -125,14 +162,14 @@ function C.Show(opts)
     for i, def in ipairs(opts.buttons or {}) do
         local b = c.buttons[i]
         if not b then
-            b = K.Button(c, "", 80, 18, function(self) C.Hide(c) if self.def then self.def[2]() end end)
+            b = K.Button(c, "", 80, C.BTN_H, function(self) C.Hide(c) if self.def then self.def[2]() end end)
             c.buttons[i] = b
         end
         b.def = def
         b:SetLabel(def[1])
         b:SetTone(def[3])
         b:ClearAllPoints()
-        b:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", x, 8)
+        b:SetPoint("BOTTOMLEFT", c, "BOTTOMLEFT", x, C.PAD)
         b:Show()
         x = x + 86
     end

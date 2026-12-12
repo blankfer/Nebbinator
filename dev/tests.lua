@@ -2938,6 +2938,122 @@ end)()
 end)()
 
 ;(function()
+    -- BiS Studio's first real picture of the scout card: "KAELRA DUSKMANE - A PRIEST WITHOUT A GUILD" ran past the card's
+    -- right edge under the x, and "talked to them 2 days ago - nudge them to join" was drawn over the buttons. Every
+    -- word and button of a card is measured where it lands (following its anchors, at the client's text widths).
+    H.section("12 Dec 2026: a card's words stay inside it, clear of its buttons")
+    local C, ST = NS.Cards, NS.Studio
+    local function ySide(p)
+        if p:find("TOP") then return "T" elseif p:find("BOTTOM") then return "B" end
+        return "C"
+    end
+    local function xSide(p)
+        if p:find("LEFT") then return "L" elseif p:find("RIGHT") then return "R" end
+        return "C"
+    end
+    -- a region's box in the card (x right, y DOWN from the card's top-left), or nil when it cannot be followed
+    local function box(r, card, depth)
+        depth = depth or 0
+        if r == card then return 0, 0, card._w or 0, card._h or 0 end
+        if depth > 8 then return nil end
+        local p = r._points and r._points[1]
+        if not p or #r._points > 1 then return nil end
+        local L, T, R, B = box(p.rel or r._parent, card, depth + 1)
+        if not L then return nil end
+        local rp = p.relPoint or p.point
+        local ax = (xSide(rp) == "L" and L or xSide(rp) == "R" and R or (L + R) / 2) + (p.x or 0)
+        local ay = (ySide(rp) == "T" and T or ySide(rp) == "B" and B or (T + B) / 2) - (p.y or 0)
+        local w, h
+        if r._isLabel then
+            w = r._w or r:GetStringWidth()
+            h = r._h or r:GetStringHeight()
+        else
+            w, h = r._w or 0, r._h or 0
+        end
+        local l = xSide(p.point) == "L" and ax or xSide(p.point) == "R" and ax - w or ax - w / 2
+        local t = ySide(p.point) == "T" and ay or ySide(p.point) == "B" and ay - h or ay - h / 2
+        return l, t, l + w, t + h
+    end
+    local function plain(t) return (tostring(t or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+    local function over(a, b) return a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4] end
+    local function measure(c, what)
+        local W, Hh = c._w, c._h
+        local cl, ct, cr, cb = box(c.close, c)
+        local words, buttons = {}, {}
+        for _, k in ipairs({ "title", "line", "sub" }) do
+            local fs = c[k]
+            if fs:IsShown() and plain(fs:GetText()) ~= "" then
+                local l, t, r, b = box(fs, c)
+                H.ok(l ~= nil, what .. ": the " .. k .. " can be followed to the card")
+                if l then words[#words + 1] = { k, plain(fs:GetText()), l, t, r, b } end
+            end
+        end
+        for _, b in ipairs(c.buttons) do
+            if b:IsShown() then
+                local l, t, r, bt = box(b, c)
+                if l then buttons[#buttons + 1] = { l, t, r, bt } end
+            end
+        end
+        H.ok(#words >= 2 and #buttons >= 2 and cl, what .. ": words, buttons and the x measured")
+        for _, w in ipairs(words) do
+            local l, t, r, b = w[3], w[4], w[5], w[6]
+            H.ok(l >= 0 and r <= W and t >= 0 and b <= Hh, what .. ": the " .. w[1] .. " is inside the card",
+                ("%q at %d..%d x %d..%d, the card %dx%d"):format(w[2], l, r, t, b, W, Hh))
+            H.ok(not over({ l, t, r, b }, { cl, ct, cr, cb }) and (b <= ct or t >= cb or r <= cl),
+                what .. ": the " .. w[1] .. " clear of the x", ("%q right edge %d, the x from %d"):format(w[2], r, cl))
+            for _, bt in ipairs(buttons) do
+                H.ok(not over({ l, t, r, b }, bt), what .. ": the " .. w[1] .. " clear of the buttons",
+                    ("%q at y %d..%d, a button at y %d..%d"):format(w[2], t, b, bt[2], bt[4]))
+            end
+        end
+        for i = 1, #words do
+            for j = i + 1, #words do
+                local p, q = words[i], words[j]
+                H.ok(not over({ p[3], p[4], p[5], p[6] }, { q[3], q[4], q[5], q[6] }), what .. ": " .. p[1] .. " and " .. q[1] .. " apart")
+            end
+        end
+        return words
+    end
+
+    -- the studio's card: a priest without a guild, somebody already talked to them
+    local shot
+    for _, s in ipairs(ST.Shots()) do if s.id == "scout-card" then shot = s end end
+    local card = shot.Stage()
+    H.ok(card and card:IsShown(), "the studio's scout card is up")
+    local words = measure(card, "Kaelra's card (big, a prospect)")
+    H.ok(words[1] and words[1][2]:find("KAELRA", 1, true) and words[3] and words[3][2]:find("nudge them", 1, true),
+        "the whole call is said: the name, and the nudge", words[1] and words[1][2])
+    shot.Clear()
+
+    -- longer still: a long whole name, a long class want, a guilded one with a long guild name
+    local keepAlert = NS.Util.PlayAlert
+    NS.Util.PlayAlert = function() end
+    local longs = {
+        { name = "Brakkathorn Thunderhornwalker", class = { name = "Warlock" }, want = "1 Affliction Warlock and 1 Destruction Warlock",
+          prospect = true, by = "Saffi Dawnhoof-Somewhere" },
+        { name = "Brakkathorn Thunderhornwalker", class = { name = "Warrior" }, want = "2 Protection Warrior",
+          guild = "Lanterns of the Very Long Dusk Forever", prospect = true, by = "Saffi Dawnhoof" },
+        { name = "Brakkathornalamanderious Thunderhornwalkerofthenorthernreach", class = { name = "Warlock" }, want = "1 Warlock" },
+    }
+    for i, look in ipairs(longs) do
+        local c = C.Scout(look)
+        local words = measure(c, "a long card " .. i .. (look.guild and " (small, guilded)" or " (big)"))
+        if i == 3 then
+            H.ok(words[1] and words[1][2]:find("^BRAKKATHORN") and words[1][2]:find("%.%.%.$"),
+                "a name too long for any size: cut, with ...", words[1] and words[1][2])
+        end
+        C.Hide(c)
+    end
+    NS.Util.PlayAlert = keepAlert
+    -- cards stack: the next card's top is below the last one's foot, whatever height each took
+    local a = C.Scout(longs[2])
+    local b = C.Show({ title = "Second", line = "a line", buttons = { { "Ok", function() end } } })
+    local ya, yb = a._points[1].y, b._points[1].y
+    H.ok(ya - yb >= a._h, "a card that grew pushes the next one down: " .. ya .. " -> " .. yb .. ", it is " .. a._h .. " tall")
+    C.Hide(b) C.Hide(a)
+end)()
+
+;(function()
     -- NebbinatorAPI.StudioShots() (version 3): the windows BiS Studio pictures for the gallery, each on a PRETEND guild
     -- laid over the live book. Stage answers a shown frame; NOTHING in NebbinatorDB changes across Stage + Clear; not
     -- one chat line, whisper, addon message, invite or sound; a real whisper mid-run lands in the real book.
