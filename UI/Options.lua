@@ -3,7 +3,7 @@
 -- The options window, built on BiSTheme's shared kit. Arn, 10 Sep 2026, looking
 -- at BiSTools' Hub: "this is beautiful ... I want all option windows to look
 -- like this." Nebbinator is the second addon to wear it, which is why the
--- generic half lives in Libs\BiSTheme\Options.lua and this file is only a list.
+-- generic half lives in Libs\BiSKit\Options.lua and this file is only a list.
 --
 -- The Settings TAB is gone. One place for settings across every BiS addon beats
 -- a different place per addon, and a tab inside a working desk was the odd one
@@ -151,7 +151,7 @@ local function switch(get, flip)
     }
 end
 
---- THE BiS> PAGE'S DASHBOARD (Libs\BiSTheme\Settings.lua minor 3, the family rule - Arn, 8 Nov 2026: "it looks way
+--- THE BiS> PAGE'S DASHBOARD (Libs\BiSKit\Settings.lua minor 3, the family rule - Arn, 8 Nov 2026: "it looks way
 --- way better do it for the other ones"). The sections down the left, each holding the SAME option tables as the
 --- options window (UI:OptionTables), so a flip here is a flip there.
 function UI:DashboardModel()

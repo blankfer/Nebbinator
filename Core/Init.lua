@@ -307,7 +307,7 @@ function NS.ResetWindow()
 end
 
 --------------------------------------------------------------------
--- The shared BiS channel (Libs/LibBiSComm-1.0, embedded from _bisdev).
+-- The shared BiS channel (Libs/BiSKit, embedded from _bisdev).
 --
 -- It is NOT a Nebbinator feature and no setting here may gate it: just having
 -- this addon installed makes the client answer WHERE and SUM for any BiS

@@ -1,14 +1,14 @@
 -- The shared options kit, on its own. Run from the addon root:
 --     lua5.1 dev/options.lua
 --
--- This tests Libs/BiSTheme/Options.lua itself - the window, the four control
+-- This tests Libs/BiSKit/Options.lua itself - the window, the four control
 -- kinds, the budgets - rather than any one addon's option list. Every adopter
 -- copies the same file, so a break here breaks all of them at once.
 local HERE = (arg and arg[0] or ""):match("^(.*)[/\\]") or "."
 local H = dofile(HERE .. "/harness.lua")
 local ROOT = os.getenv("OPT") or (HERE .. "/..")
 
-H.Load(ROOT, { "Libs/BiSTheme/Console.lua", "Libs/BiSTheme/Options.lua" })
+H.Load(ROOT, { "Libs/BiSKit/Console.lua", "Libs/BiSKit/Options.lua" })
 local T = _G.BiSTheme
 local O = T.OPTIONS
 

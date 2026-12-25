@@ -44,7 +44,7 @@ The **Stats** page keeps every post and the whispers it brought, three ways: whi
 ## Works with
 
 - **BiS Guild** shows the guild's recruits and needs in its terminal (the RECRUITS tab), and gives your ad `{nextraid}` from its pasted Raid-Helper event.
-- **BiS Tools** puts a gold crest under anyone your guild is recruiting, so you can put in a good word as you pass.
+- **BiS>OS** puts a gold crest under anyone your guild is recruiting, so you can put in a good word as you pass.
 
 Neither is needed. Nebbinator works alone.
 
