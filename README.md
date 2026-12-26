@@ -122,8 +122,7 @@ copy of `Console.lua` so the prompt works either way.
 
 ## Files
 
-    Libs/BiSTheme/       Console.lua - the BiS> prompt, copied from BiSTheme
-    Libs/LibBiSComm-1.0/ the shared channel, copied from _bisdev
+    Libs/BiSKit/         the BiS family's one library: the prompt, the options, the minimap button, the shared channel
     Core/Util.lua        palette, class tables, string helpers, message splitting
     Core/Init.lua        saved variables, migration, slash commands, the toggles
     Core/Message.lua     tokens, rendering, channels, sending

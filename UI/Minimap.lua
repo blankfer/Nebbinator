@@ -1,5 +1,5 @@
 -- Nebbinator :: UI/Minimap.lua
--- The minimap button, on the family's shared one (Libs\BiSTheme\Minimap.lua, since 21 Oct 2026 - it was
+-- The minimap button, on the family's shared one (Libs\BiSKit\Minimap.lua, since 21 Oct 2026 - it was
 -- hand-built here, 112 lines of its own drag maths and ring): Blizzard's ring, the measured radius, the
 -- dragging. The star is full bright while somebody new waits, quiet otherwise.
 --

@@ -85,7 +85,7 @@ local function recruitRows(e)
         local text = NS.Util.Trim(r.text or "")
         if text ~= "" then
             local label = NS.Util.Trim(r.label or "") ~= "" and r.label or ("reply " .. i)
-            out[#out + 1] = { text = cap(label), sub = text, right = sent[i] and "SENT" or nil, ink = sent[i] and "good" or nil, verb = "SEND",
+            out[#out + 1] = { text = cap(label), sub = text, dots = true, right = sent[i] and "SENT" or nil, ink = sent[i] and "good" or nil, verb = "SEND",
                 tip = "Whispers it to " .. e.name, act = { word = "SEND", fn = function() R():SendQuickReply(e.name, i) end } }
         end
     end
@@ -120,7 +120,7 @@ local function deskRows()
         local words = lastWords(e)
         local subw = table.concat(bits, " ") .. (words and ((#bits > 0 and ": " or "") .. words) or "")
         out[#out + 1] = { pic = pic, coords = co, mark = not pic and "-" or nil, text = e.name, tint = e.status == "declined" and nil or tk,
-            sub = subw ~= "" and subw or nil, right = (A.WORD[e.status] or tostring(e.status or "")) .. " " .. ago(e.timestamp), ink = A.INK[e.status] or "ink2",
+            sub = subw ~= "" and subw or nil, dots = true, right = (A.WORD[e.status] or tostring(e.status or "")) .. " " .. ago(e.timestamp), ink = A.INK[e.status] or "ink2",
             done = e.status == "declined" or nil, act = { word = "open", peek = true, fn = function() open(e.name) end } }
     end
     return out
@@ -286,7 +286,7 @@ function A.Register()
             keys = function(tab)
                 local e = pick and entry(pick)
                 if e then return recruitKeys(e) end
-                return { { word = "POP OUT", peek = true, tip = "The desk window on your screen", fn = function()
+                return { { word = "DESK WINDOW", peek = true, tip = "The big window on your screen", fn = function()
                     if NebbinatorAPI then NebbinatorAPI.Open(tab == 2 and "Message" or tab == 3 and "Stats" or "Desk") end
                     local D = Deck()
                     if D then D.page = "home" if D.Dirty then D.Dirty(true) end end

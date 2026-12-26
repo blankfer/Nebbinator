@@ -1122,34 +1122,18 @@ do
 end
 
 H.section("embedded libs are the canonical bytes")
--- The lib is edited in _bisdev (Console in BiSTheme) and copied out by
--- _bisdev/sync.ps1; a stale copy in an addon is how three addons kept shipping
--- minor 4 after minor 5 fixed the phantom summon. Run from the addon folder, the
--- siblings are one level up; when they are not (a bare checkout) the check says
--- so and skips instead of lying green. Options.lua joined 11 Sep pm (minor 2).
+-- THE ONE LIBRARY (BiSKit, 25 Dec 2026): its bytes are kit.py's to check (check.sh and the release ask it);
+-- here only that the TOC loads it, once, in order.
 do
-    local function bytes(path)
-        local fh = io.open(path, "rb")
-        if not fh then return nil end
-        local b = fh:read("*a") fh:close()
-        return b
+    local fh = assert(io.open("Nebbinator.toc", "rb"))
+    local toc = fh:read("*a"):gsub("\r", "") fh:close()
+    local function at(line) return toc:find("\n" .. line .. "\n", 1, true) end
+    for _, name in ipairs({ "Console", "Options", "Minimap", "Settings", "LibBiSComm-1.0" }) do
+        H.ok(at("Libs\\BiSKit\\" .. name .. ".lua"), "the TOC loads the library's " .. name)
+        H.ok(not at("Libs\\BiSTheme\\" .. name .. ".lua") and not at("Libs\\" .. name .. "\\" .. name .. ".lua"), "and not its old copy: " .. name)
     end
-    local canon = {
-        { "Libs/LibBiSComm-1.0/LibBiSComm-1.0.lua", "../_bisdev/LibBiSComm-1.0/LibBiSComm-1.0.lua" },
-        { "Libs/BiSTheme/Console.lua",              "../BiSTheme/Console.lua" },
-        { "Libs/BiSTheme/Options.lua",              "../BiSTheme/Options.lua" },
-        { "Libs/BiSTheme/Minimap.lua",              "../BiSTheme/Minimap.lua" },
-        { "Libs/BiSTheme/Settings.lua",             "../BiSTheme/Settings.lua" },
-    }
-    for _, pr in ipairs(canon) do
-        local mine, ref = bytes(pr[1]), bytes(pr[2])
-        H.ok(mine ~= nil, "embedded " .. pr[1] .. " is on disk")
-        if ref then
-            H.ok(mine == ref, "embedded " .. pr[1] .. " is byte-identical to " .. pr[2] .. " (run _bisdev/sync.ps1)")
-        else
-            H.say("   (canonical " .. pr[2] .. " not beside this checkout - embed check skipped)")
-        end
-    end
+    H.ok(at("Libs\\BiSKit\\Console.lua") < at("Libs\\BiSKit\\Options.lua"), "the prompt before the options")
+    H.ok(at("Libs\\BiSKit\\LibBiSComm-1.0.lua") < at("Core\\Init.lua"), "the library before our own files")
 end
 
 -- WHAT A SECOND COSTS, IN CLIENT CALLS (7 Oct 2026). BiSHealing asked the client ~630,000 things
@@ -2086,7 +2070,7 @@ end)()
     H.section("the minimap button: the family's shared one")
     local MB = NS.Minimap
     local b = MB.button
-    H.ok(b and b:GetName() == "BiSMinimapNebbinator", "built on Libs/BiSTheme/Minimap.lua", b and b:GetName())
+    H.ok(b and b:GetName() == "BiSMinimapNebbinator", "built on Libs/BiSKit/Minimap.lua", b and b:GetName())
     H.eq(b.icon._texture or b.icon._tex, MB.ICON, "wearing the star")
     b:Click("LeftButton")
     H.ok(UI.frame:IsShown(), "left click opens the window")
