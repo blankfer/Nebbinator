@@ -1,5 +1,12 @@
 # Nebbinator
 
+## 5.0.5
+
+- **Cards: every word fits inside its card**, clear of the x and the buttons.
+- **Its page on the BiS>OS phone fits** at every text size.
+- **The minimap button has no purple disc behind it** any more.
+- **Carries the newest BiS library**, the same one BiS>OS and BiS Healing bring. Whichever BiS addon has the newest copy, all of them use it.
+
 ## 5.0.4
 
 - **Shares the new raid loot recorder's notes** (the BiS library every BiS addon carries). No BiS addon sends where you are any more.

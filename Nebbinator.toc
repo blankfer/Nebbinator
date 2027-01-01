@@ -4,16 +4,17 @@
 ## IconTexture: Interface\TargetingFrame\UI-RaidTargetingIcon_1
 ## Notes: Guild recruitment for the whole guild: the ad, the desk, the guild's shared list of recruits and the party scout.
 ## Author: Arn
-## Version: 5.0.4
+## Version: 5.0.5
 ## OptionalDeps: BiSTheme
 ## SavedVariables: NebbinatorDB
 ## DefaultState: enabled
 
-# BiSKit 5: look minimap talk - written by BiSTheme/dev/kit.py put, never by hand
+# BiSKit 7: look minimap talk - written by BiSTheme/dev/kit.py put, never by hand
 Libs\BiSKit\Console.lua
 Libs\BiSKit\Options.lua
 Libs\BiSKit\Minimap.lua
 Libs\BiSKit\Settings.lua
+Libs\BiSKit\Ask.lua
 Libs\BiSKit\LibBiSComm-1.0.lua
 # BiSKit end
 

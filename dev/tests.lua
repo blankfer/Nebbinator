@@ -144,7 +144,7 @@ for _, id in ipairs(EXPECTED) do H.ok(ids[id], "control exists: " .. id) end
 local SAMPLES = {
     ["need.shaman.resto"] = 3, ["need.druid.balance"] = 2, ["need.warrior.prot"] = 1,
     ["time.tuesday"] = "8-11pm ST", ["time.sunday"] = "7pm",
-    guildName = "The Heathens", discord = "discord.gg/heathens", content = "SSC and TK",
+    guildName = "The Lanterns", discord = "discord.gg/lanterns", content = "SSC and TK",
     preText = "lf raiders", postText = "toe beans",
     templateName = "Main ad", templateText = "<{guild}> needs {needs}. {times}. {discord}",
     quick1Label = "Times?", quick1Text = "Do the raid times work for you?",
@@ -349,13 +349,13 @@ UI:RefreshPreview()
 local generated = UI.lastPreview
 UI:Set("override", true)
 H.eq(NS.db.customText, generated, "ticking it prefills with what the template just made")
-UI.previewBox.edit:Type("<The Heathens> LF chill raiders. {discord}")
-H.eq(NS.db.customText, "<The Heathens> LF chill raiders. {discord}", "typing writes the custom text")
-NS.db.discord = "discord.gg/heathens"
-H.eq((NS.Message:Build()), "<The Heathens> LF chill raiders. discord.gg/heathens",
+UI.previewBox.edit:Type("<The Lanterns> LF chill raiders. {discord}")
+H.eq(NS.db.customText, "<The Lanterns> LF chill raiders. {discord}", "typing writes the custom text")
+NS.db.discord = "discord.gg/lanterns"
+H.eq((NS.Message:Build()), "<The Lanterns> LF chill raiders. discord.gg/lanterns",
      "the override is what gets built, tokens and all")
 UI:Set("override", false)
-H.ok((NS.Message:Build()) ~= "<The Heathens> LF chill raiders. discord.gg/heathens",
+H.ok((NS.Message:Build()) ~= "<The Lanterns> LF chill raiders. discord.gg/lanterns",
      "unticking goes back to the template")
 H.ok(NS.db.customText ~= "", "the custom text is kept for next time")
 
@@ -1379,11 +1379,11 @@ end
     local M2 = NS.Message
     H.eq(M2:Tokens().realm, "", "(realm) the token is empty, like the client's answer")
     local txt, empty = M2:Render("<{guild}> - {realm} - raids")
-    H.eq(txt, "<The Heathens> - raids", "(realm) one dash left between two")
+    H.eq(txt, "<The Lanterns> - raids", "(realm) one dash left between two")
     H.eq(#empty, 0, "(realm) and no 'empty: {realm}' after every post - nobody can fill it")
-    H.eq((M2:Render("{realm} - <{guild}> recruiting")), "<The Heathens> recruiting", "(realm) a dash at the start goes")
-    H.eq((M2:Render("<{guild}> ({realm})")), "<The Heathens>", "(realm) empty brackets go")
-    H.eq((M2:Render("<{guild}> {realm}")), "<The Heathens>", "(realm) a trailing space goes")
+    H.eq((M2:Render("{realm} - <{guild}> recruiting")), "<The Lanterns> recruiting", "(realm) a dash at the start goes")
+    H.eq((M2:Render("<{guild}> ({realm})")), "<The Lanterns>", "(realm) empty brackets go")
+    H.eq((M2:Render("<{guild}> {realm}")), "<The Lanterns>", "(realm) a trailing space goes")
     local offered = false
     for _, t in ipairs(NS.TOKEN_HELP) do if t == "{realm}" then offered = true end end
     H.ok(not offered, "(realm) the token list no longer offers {realm}")
@@ -1525,10 +1525,10 @@ end)()
     NS.db.needs.shaman.resto = 2
     NS.db.scoutSeen, NS.db.team = {}, {}
     H.inParty = true
-    H.raid = { { name = "Kumlust", class = "MAGE", guild = "The Heathens" },
+    H.raid = { { name = "Kumlust", class = "MAGE", guild = "The Lanterns" },
                { name = "Shammy", class = "SHAMAN" },
                { name = "Guildy", class = "SHAMAN", guild = "Other Guild" },
-               { name = "Ourguy", class = "SHAMAN", guild = "The Heathens", ours = true },
+               { name = "Ourguy", class = "SHAMAN", guild = "The Lanterns", ours = true },
                { name = "Stabby", class = "ROGUE" } }
     local look = Sc.Look("party1")
     H.ok(look and look.name == "Shammy" and look.guild == nil and look.want == "2 Resto Shaman",
@@ -1704,13 +1704,13 @@ end)()
 ;(function()
     local F, T, R, Sc = NS.Fence, NS.Team, NS.Responders, NS.Scout
     local now = os.time()
-    local MAIN, ALT = "The Heathens", "Alt Guild"     -- the guild's name alone since 21 Nov 2026 (no realm)
+    local MAIN, ALT = "The Lanterns", "Alt Guild"     -- the guild's name alone since 21 Nov 2026 (no realm)
 
     H.section("the fence: the book is the guild's")
     H.eq(NS.db.guildKey, MAIN, "after login the live book is the guild this character is in")
     H.ok(F.Ready(), "and the fence is open")
     NS.db.needs.shaman.resto = 2
-    NS.db.discord = "discord.gg/heathens"
+    NS.db.discord = "discord.gg/lanterns"
     NS.db.responders = { Mainrecruit = { name = "Mainrecruit", status = "contacted", timestamp = now, messages = {} } }
     NS.db.team = { Mainprospect = { name = "Mainprospect", status = "contacted", by = "Kumlust", at = now } }
     local templates = NS.db.templates
@@ -1724,7 +1724,7 @@ end)()
     H.eq((T.Prospect("Mainprospect")), false, "the main's prospect is nobody here")
     H.ok(not NS.Message:Build():find("heathens", 1, true), "the ad carries no Heathens Discord", NS.Message:Build())
     H.eq(NS.db.templates, templates, "the templates are the account's: the same ones")
-    H.eq(NS.db.guilds[MAIN].discord, "discord.gg/heathens", "the main's book is parked, whole")
+    H.eq(NS.db.guilds[MAIN].discord, "discord.gg/lanterns", "the main's book is parked, whole")
     H.ok(NS.db.guilds[MAIN].responders.Mainrecruit, "desk and all")
     -- an alt-guild officer asks for everyone's desk: the main's recruits are not in the answer
     H.guild = { { name = "Kumlust-Dreamscythe", rank = 4 }, { name = "Altofficer-Dreamscythe", rank = 0 } }
@@ -1744,9 +1744,9 @@ end)()
     NS.db.discord = "discord.gg/altguild"
 
     H.section("the fence: back on the main")
-    H.myGuild = "The Heathens"
+    H.myGuild = "The Lanterns"
     F.frame:Fire("OnEvent", "PLAYER_GUILD_UPDATE")
-    H.ok(NS.db.guildKey == MAIN and NS.db.discord == "discord.gg/heathens" and NS.db.needs.shaman.resto == 2,
+    H.ok(NS.db.guildKey == MAIN and NS.db.discord == "discord.gg/lanterns" and NS.db.needs.shaman.resto == 2,
          "the main's book comes back as it was")
     H.ok(NS.db.responders.Mainrecruit and NS.db.team.Mainprospect, "desk and guild list too")
     H.eq(NS.db.guilds[ALT].discord, "discord.gg/altguild", "and the alt's is parked")
@@ -1770,7 +1770,7 @@ end)()
     H.myGuild = nil
     F.frame:Fire("OnEvent", "PLAYER_GUILD_UPDATE")
     H.eq(NS.db.guildKey, "-", "left the guild: a book of its own, not the old guild's")
-    H.myGuild = "The Heathens"
+    H.myGuild = "The Lanterns"
     F.frame:Fire("OnEvent", "PLAYER_GUILD_UPDATE")
     H.eq(NS.db.guildKey, MAIN, "and home again: the key is the guild's name, no realm in it")
     H.ok(NS.db.needs.shaman.resto == 2 and NS.db.responders.Mainrecruit, "the same book as before")
@@ -1809,9 +1809,9 @@ end)()
     local POST = { at = now - 7200, where = "Trade", tpl = "Standard", whispers = 2, chatType = "CHANNEL", target = 2 }
 
     H.section("no realm: the book the bug parked comes back at login, no click")
-    local R2, R6 = "The Heathens-CAMWOW US1 Realm 2 PvP", "The Heathens-CAMWOWUS1Realm6PvP"
+    local R2, R6 = "The Lanterns-CAMWOW US1 Realm 2 PvP", "The Lanterns-CAMWOWUS1Realm6PvP"
     local save = {
-        dbVersion = 5, guildKey = "The Heathens-?",
+        dbVersion = 5, guildKey = "The Lanterns-?",
         -- the live book the bug opened: defaults, and whoever whispered since
         discord = "", needs = needs(), raidTimes = NS.Defaults().raidTimes, content = "raids", preText = "",
         postText = "", customEnabled = false, customText = "", guildName = "",
@@ -1824,7 +1824,7 @@ end)()
         team = {}, stats = { posts = {}, whispers = {} }, scoutSeen = {},
         guilds = {
             [R2] = {   -- the real book, parked by the bug
-                discord = "discord.gg/heathens", needs = needs({ shaman = { resto = 2 } }),
+                discord = "discord.gg/lanterns", needs = needs({ shaman = { resto = 2 } }),
                 needsAt = now - 86400, needsBy = "Officerton", raidTimes = { tuesday = "8pm" },
                 content = "raids", preText = "lf raiders", postText = "SSC/TK", customEnabled = false,
                 customText = "my own words", guildName = "",
@@ -1857,12 +1857,12 @@ end)()
             ["-"] = { discord = "", responders = {} },
         },
     }
-    H.eq(Login(save, "The Heathens"), false, "(no realm) the guild is not known at first: nothing settled, nothing joined")
+    H.eq(Login(save, "The Lanterns"), false, "(no realm) the guild is not known at first: nothing settled, nothing joined")
     local db = NS.db
     H.ok(F.Ready(), "(no realm) the roster says the guild: the fence opens")
-    H.eq(db.guildKey, "The Heathens", "(no realm) the key is the guild's name alone")
-    H.eq(db.discord, "discord.gg/heathens", "(no realm) the real Discord is live again, not the bug's empty one")
-    H.ok(NS.Message:Build():find("discord.gg/heathens", 1, true), "(no realm) and the ad says it", NS.Message:Build())
+    H.eq(db.guildKey, "The Lanterns", "(no realm) the key is the guild's name alone")
+    H.eq(db.discord, "discord.gg/lanterns", "(no realm) the real Discord is live again, not the bug's empty one")
+    H.ok(NS.Message:Build():find("discord.gg/lanterns", 1, true), "(no realm) and the ad says it", NS.Message:Build())
     H.eq(db.needs.shaman.resto, 2, "(no realm) the needs with the newest officer stamp")
     H.ok(db.needsAt == now - 86400 and db.needsBy == "Officerton", "(no realm) with that stamp and who set it")
     H.eq(db.needs.druid.balance, 0, "(no realm) the older split's needs lost to the newer stamp")
@@ -1888,27 +1888,27 @@ end)()
          "(no realm) scout cards: everybody, the latest time")
     H.eq(F.joined, 3, "(no realm) three books joined")
     for k in pairs(db.guilds) do
-        H.ok(not F.Realmed(k, "The Heathens"), "(no realm) no realm-days book of this guild left in the parked books", k)
+        H.ok(not F.Realmed(k, "The Lanterns"), "(no realm) no realm-days book of this guild left in the parked books", k)
     end
     local aside = db.guildsWithRealm
     H.ok(type(aside) == "table" and count(aside) == 3, "(no realm) all three moved aside, not deleted", tostring(count(aside)))
-    H.ok(aside[R2] and aside[R2].discord == "discord.gg/heathens" and aside[R2].responders.Both.status == "contacted",
+    H.ok(aside[R2] and aside[R2].discord == "discord.gg/lanterns" and aside[R2].responders.Both.status == "contacted",
          "(no realm) ...each as it was")
-    H.ok(aside[R6] and aside["The Heathens-?"] and aside["The Heathens-?"].responders.Afterbug,
+    H.ok(aside[R6] and aside["The Lanterns-?"] and aside["The Lanterns-?"].responders.Afterbug,
          "(no realm) ...the old split and the bug's own book too")
     H.ok(db.guilds["Alt Guild-Dreamscythe"] and db.guilds["Alt Guild-Dreamscythe"].discord == "discord.gg/altguild",
          "(no realm) another guild's book is not touched")
     H.ok(db.guilds["-"] ~= nil, "(no realm) nor the no-guild book")
-    H.eq(db.guilds["The Heathens"], nil, "(no realm) the live book is not also parked")
+    H.eq(db.guilds["The Lanterns"], nil, "(no realm) the live book is not also parked")
 
     H.section("no realm: it runs once")
     local responders, posts = count(db.responders), #db.stats.posts
     _G.NebbinatorDB = db
-    Login(db, "The Heathens")
-    H.eq(F.Gather(NS.db, "The Heathens"), 0, "(once) the next login finds nothing to join")
+    Login(db, "The Lanterns")
+    H.eq(F.Gather(NS.db, "The Lanterns"), 0, "(once) the next login finds nothing to join")
     H.ok(count(NS.db.responders) == responders and #NS.db.stats.posts == posts and count(NS.db.guildsWithRealm) == 3,
          "(once) nothing doubled, nothing moved again")
-    H.eq(NS.db.discord, "discord.gg/heathens", "(once) the book still live")
+    H.eq(NS.db.discord, "discord.gg/lanterns", "(once) the book still live")
 
     H.section("no realm: the alt in the other guild gets its own book, joined the same way")
     Login(NS.db, "Alt Guild")
@@ -1916,12 +1916,12 @@ end)()
     H.eq(NS.db.discord, "discord.gg/altguild", "(alt) its own Discord from its realm-days book")
     H.ok(NS.db.responders.Altrecruit and not NS.db.responders.Afterbug and not NS.db.responders.Realm2only,
          "(alt) its own desk, none of the main's")
-    H.ok(NS.db.guilds["The Heathens"] and NS.db.guilds["The Heathens"].discord == "discord.gg/heathens",
+    H.ok(NS.db.guilds["The Lanterns"] and NS.db.guilds["The Lanterns"].discord == "discord.gg/lanterns",
          "(alt) the main's joined book parked under the name alone")
     H.ok(NS.db.guildsWithRealm["Alt Guild-Dreamscythe"] ~= nil and NS.db.guilds["Alt Guild-Dreamscythe"] == nil,
          "(alt) its old book moved aside too")
-    Login(NS.db, "The Heathens")
-    H.ok(NS.db.discord == "discord.gg/heathens" and NS.db.responders.Realm6only, "(alt) back on the main: all of it there")
+    Login(NS.db, "The Lanterns")
+    H.ok(NS.db.discord == "discord.gg/lanterns" and NS.db.responders.Realm6only, "(alt) back on the main: all of it there")
 
     H.section("no realm: words typed into the bug's book since are kept")
     Login({ dbVersion = 5, guildKey = "Keepers-?", discord = "discord.gg/typed-today", preText = "",
@@ -1941,22 +1941,22 @@ end)()
     Login(NS.db, "The")
     H.eq(NS.db.discord, "discord.gg/the", "(names) guild The takes only its own")
     H.ok(NS.db.guilds["100% [Raid]"] and NS.db.guilds["100-Realm"], "(names) and nothing of the others")
-    H.eq(F.Realmed("The Heathens-X", "The"), false, "(names) 'The' is not 'The Heathens'")
+    H.eq(F.Realmed("The Lanterns-X", "The"), false, "(names) 'The' is not 'The Lanterns'")
 
     H.section("no realm: a new install and an untouched save stay as they are")
-    Login(nil, "The Heathens")
-    H.eq(NS.db.guildKey, "The Heathens", "(new) the first book is the guild's name")
+    Login(nil, "The Lanterns")
+    H.eq(NS.db.guildKey, "The Lanterns", "(new) the first book is the guild's name")
     H.ok(NS.db.guildsWithRealm == nil and next(NS.db.guilds) == nil, "(new) nothing parked, nothing moved aside")
     H.eq(NS.db.discord, "", "(new) a fresh book")
-    Login({ dbVersion = 5, guildKey = "The Heathens", discord = "discord.gg/heathens",
-            guilds = { ["Alt Guild"] = { discord = "discord.gg/altguild" } } }, "The Heathens")
-    H.ok(NS.db.guildsWithRealm == nil and NS.db.discord == "discord.gg/heathens" and NS.db.guilds["Alt Guild"],
+    Login({ dbVersion = 5, guildKey = "The Lanterns", discord = "discord.gg/lanterns",
+            guilds = { ["Alt Guild"] = { discord = "discord.gg/altguild" } } }, "The Lanterns")
+    H.ok(NS.db.guildsWithRealm == nil and NS.db.discord == "discord.gg/lanterns" and NS.db.guilds["Alt Guild"],
          "(untouched) a save already keyed by name: nothing moves")
     Login(NS.db, nil)
     H.eq(NS.db.guildKey, "-", "(untouched) no guild: the '-' book, as before")
     H.ok(NS.db.guildsWithRealm == nil, "(untouched) and still nothing moved aside")
 
-    H.myGuild = "The Heathens"
+    H.myGuild = "The Lanterns"
     _G.NebbinatorDB, NS.db = keepSaved, keepDB
     F.ready = false
     F.Settle()
@@ -2154,13 +2154,13 @@ end)()
     NS.db.team = {}
 end)()
 
--- GUILDMATES ARE NOT RECRUITS (Arn, 5 Nov 2026, BiS Guild's RECRUITS tab): "Lashback Trappin", a member, and
--- "Chainheal Ryangosling", an officer, sat on everyone's list as "new". Anybody who whispered got a desk row
+-- GUILDMATES ARE NOT RECRUITS (Arn, 5 Nov 2026, BiS Guild's RECRUITS tab): "Perrin Holloway", a member, and
+-- "Kestra Bright", an officer, sat on everyone's list as "new". Anybody who whispered got a desk row
 -- and a REC to the whole guild - the roster only ever decided the auto-reply. Forever names are whole.
 ;(function()
     local R, T, A, UI = NS.Responders, NS.Team, _G.NebbinatorAPI, NS.UI
     local now = os.time()
-    local LASH, CHAIN, FRESH = "Lashback Trappin", "Chainheal Ryangosling", "Fresh Face"
+    local LASH, CHAIN, FRESH = "Perrin Holloway", "Kestra Bright", "Fresh Face"
     local wasPreview, wasLead = NS.db.previewMode, NS.db.leadFinder
     NS.db.previewMode, NS.db.leadFinder = false, true
     local ar = NS.db.autoReply
