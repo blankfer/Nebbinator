@@ -36,7 +36,7 @@ F.PLAIN = { "raidTimes", "discord", "guildName", "content", "preText", "postText
 
 local function plain(v) if U.Hidden(v) or type(v) ~= "string" or v == "" then return nil end return v end
 
---- This character's guild by name ("The Heathens"), "-" with none, or nil while the game has not said yet.
+--- This character's guild by name ("The Lanterns"), "-" with none, or nil while the game has not said yet.
 --- No realm in it: Forever stopped telling addons the realm on 21 Nov 2026, so a realm in the key would
 --- split the book again the day it came back or changed its spelling.
 function F.Key()
@@ -44,7 +44,7 @@ function F.Key()
     return plain((GetGuildInfo("player")))
 end
 
---- Is `old` a realm-days key of the guild `key` ("The Heathens-Dreamscythe", "The Heathens-?")?
+--- Is `old` a realm-days key of the guild `key` ("The Lanterns-Dreamscythe", "The Lanterns-?")?
 --- A plain prefix compare - no pattern, so a guild name with % . - ( in it cannot misfire.
 function F.Realmed(old, key)
     if type(old) ~= "string" or type(key) ~= "string" or key == F.NONE then return false end

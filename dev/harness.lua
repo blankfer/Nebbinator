@@ -430,7 +430,7 @@ _G.UnitFactionGroup = function() return "Alliance" end
 -- H.myGuild: this character's guild (nil = none); H.guildLate: in one, but the game has not said which yet
 -- (the client answers nil for a few seconds after login). The 4th return, the guild's realm, is "" since
 -- 21 Nov 2026 (the same change) - whatever realm the guild is on.
-H.myGuild = "The Heathens"
+H.myGuild = "The Lanterns"
 _G.GetGuildInfo = function(unit)
     local m = unit and unit ~= "player" and H.Member(unit)
     if m then return m.guild end
